@@ -35,7 +35,7 @@ fun BookSearchBar(
     searchQuery: String,
     onSearchQueryChanged: (String) -> Unit,
     onImeSearch: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier = Modifier
 ) {
     CompositionLocalProvider(
         LocalTextSelectionColors provides TextSelectionColors(
@@ -51,47 +51,58 @@ fun BookSearchBar(
                 cursorColor = DarkBlue,
                 focusedBorderColor = SandYellow
             ),
-            placeholder = {
-                Text(text = stringResource(Res.string.search_hint))
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f)
+            placeholder = { SearchPlaceholderText() },
+            leadingIcon = { SearchLeadingIcon() },
+            trailingIcon = {
+                ClearSearchButton(
+                    visible = searchQuery.isNotBlank(),
+                    onClear = { onSearchQueryChanged("") }
                 )
             },
             singleLine = true,
             keyboardActions = KeyboardActions(
-                onSearch = {
-                    onImeSearch()
-                }
+                onSearch = { onImeSearch() }
             ),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Text,
                 imeAction = ImeAction.Search
             ),
-            trailingIcon = {
-                AnimatedVisibility(
-                    visible = searchQuery.isNotBlank()
-                ) {
-                    IconButton(
-                        onClick = {
-                            onSearchQueryChanged("")
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(Res.string.close_hint),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            },
-            modifier = modifier.background(
-                shape = RoundedCornerShape(100),
-                color = DesertWhite
-            ).minimumInteractiveComponentSize()
+            modifier = modifier
+                .background(
+                    shape = RoundedCornerShape(100),
+                    color = DesertWhite
+                )
+                .minimumInteractiveComponentSize()
         )
+    }
+}
+
+@Composable
+private fun SearchPlaceholderText() {
+    Text(text = stringResource(Res.string.search_hint))
+}
+
+@Composable
+private fun SearchLeadingIcon() {
+    Icon(
+        imageVector = Icons.Default.Search,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f)
+    )
+}
+
+@Composable
+private fun ClearSearchButton(
+    visible: Boolean,
+    onClear: () -> Unit
+) {
+    AnimatedVisibility(visible = visible) {
+        IconButton(onClick = onClear) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = stringResource(Res.string.close_hint),
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }

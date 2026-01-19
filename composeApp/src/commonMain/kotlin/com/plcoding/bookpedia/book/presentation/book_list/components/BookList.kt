@@ -8,12 +8,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import com.plcoding.bookpedia.book.domain.Book
 
 @Composable
@@ -23,25 +21,35 @@ fun BookList(
     modifier: Modifier = Modifier,
     scrollState: LazyListState = rememberLazyListState()
 ) {
-
     LazyColumn(
         modifier = modifier,
         state = scrollState,
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
-        items(books, key = { it.id }) { book ->
-
-            BookListItem(
+        items(
+            items = books,
+            key = { it.id }
+        ) { book ->
+            BookListItemWithPadding(
                 book = book,
-                modifier = Modifier.widthIn(max = 700.dp).fillMaxWidth().padding(horizontal = 16.dp),
-                onClick = {
-                    onBookClicked(book)
-                }
+                onBookClicked = onBookClicked
             )
-
         }
-
     }
+}
+
+@Composable
+private fun BookListItemWithPadding(
+    book: Book,
+    onBookClicked: (Book) -> Unit
+) {
+    BookListItem(
+        book = book,
+        onClick = { onBookClicked(book) },
+        modifier = Modifier
+            .widthIn(max = 700.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    )
 }
