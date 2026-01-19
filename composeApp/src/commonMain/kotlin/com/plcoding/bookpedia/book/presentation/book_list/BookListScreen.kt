@@ -46,6 +46,7 @@ import com.plcoding.bookpedia.book.presentation.book_list.components.BookSearchB
 import com.plcoding.bookpedia.core.presentation.DarkBlue
 import com.plcoding.bookpedia.core.presentation.DesertWhite
 import com.plcoding.bookpedia.core.presentation.SandYellow
+import com.plcoding.bookpedia.core.presentation.UiText
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -82,6 +83,14 @@ fun BookListScreen(
     LaunchedEffect(state.searchResults) {
         searchResultListState.animateScrollToItem(0)
     }
+
+    LaunchedEffect(state.selectedIndex) {
+        pagerState.animateScrollToPage(state.selectedIndex)
+    }
+
+    LaunchedEffect(pagerState.currentPage) {
+        onAction(BookListAction.onTabSelected(pagerState.currentPage))
+    } 
 
     Column(
         modifier = Modifier
@@ -258,6 +267,7 @@ private fun BookListPager(
                     onAction = onAction,
                     scrollState = searchResultListState
                 )
+
                 1 -> FavoritesPageContent(
                     state = state,
                     onAction = onAction,
@@ -308,7 +318,7 @@ private fun LoadingIndicator() {
 }
 
 @Composable
-private fun ErrorMessage(errorMessage: com.plcoding.bookpedia.core.presentation.UiText) {
+private fun ErrorMessage(errorMessage: UiText) {
     Text(
         text = errorMessage.asString(),
         textAlign = TextAlign.Center,
