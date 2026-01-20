@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cmp_bookpedia.composeapp.generated.resources.Res
 import cmp_bookpedia.composeapp.generated.resources.favorites
@@ -332,7 +331,7 @@ private fun EmptySearchResultsMessage() {
     Text(
         text = stringResource(Res.string.no_search_results),
         textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.headlineSmall
+        style = MaterialTheme.typography.titleMedium
     )
 }
 
@@ -341,7 +340,7 @@ private fun EmptyFavoritesMessage() {
     Text(
         text = stringResource(Res.string.no_favorite_books),
         textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.headlineSmall
+        style = MaterialTheme.typography.titleMedium
     )
 }
 

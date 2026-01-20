@@ -1,6 +1,5 @@
 package com.plcoding.bookpedia.book.presentation.book_list
 
-import androidx.compose.animation.SharedTransitionScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.plcoding.bookpedia.book.domain.Book
