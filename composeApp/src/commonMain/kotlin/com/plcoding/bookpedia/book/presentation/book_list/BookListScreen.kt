@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.max
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cmp_bookpedia.composeapp.generated.resources.Res
 import cmp_bookpedia.composeapp.generated.resources.favorites
-import cmp_bookpedia.composeapp.generated.resources.no_favorites
+import cmp_bookpedia.composeapp.generated.resources.no_favorite_books
 import cmp_bookpedia.composeapp.generated.resources.no_search_results
 import cmp_bookpedia.composeapp.generated.resources.search_results
 import com.plcoding.bookpedia.book.domain.Book
@@ -90,7 +90,7 @@ fun BookListScreen(
 
     LaunchedEffect(pagerState.currentPage) {
         onAction(BookListAction.onTabSelected(pagerState.currentPage))
-    } 
+    }
 
     Column(
         modifier = Modifier
@@ -339,7 +339,7 @@ private fun EmptySearchResultsMessage() {
 @Composable
 private fun EmptyFavoritesMessage() {
     Text(
-        text = stringResource(Res.string.no_favorites),
+        text = stringResource(Res.string.no_favorite_books),
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.headlineSmall
     )
