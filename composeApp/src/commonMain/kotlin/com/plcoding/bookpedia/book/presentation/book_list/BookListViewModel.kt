@@ -28,6 +28,7 @@ class BookListViewModel(
     val state = _state
         .onStart {
             if (cachedBooks.isEmpty()) { observeQuery() }
+            observeFavoriteBooks()
         }
         .stateIn(
             viewModelScope,
@@ -37,6 +38,7 @@ class BookListViewModel(
 
     private val cachedBooks = emptyList<Book>()
     private var searchJob: Job? = null
+    private var observeFavoriteJob: Job? = null
 
     fun onAction(action: BookListAction) {
         when (action) {
@@ -103,5 +105,17 @@ class BookListViewModel(
                     )
                 }
             }
+    }
+
+    private fun observeFavoriteBooks() {
+        observeFavoriteJob?.cancel()
+        observeFavoriteJob = bookRepository
+            .getFavoriteBooks()
+            .onEach { favoriteBooks ->
+                _state.update { it.copy(
+                    favoriteBooks = favoriteBooks
+                )}
+            }
+            .launchIn(viewModelScope)
     }
 }
