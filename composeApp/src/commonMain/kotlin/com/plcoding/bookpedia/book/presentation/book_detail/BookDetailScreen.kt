@@ -53,7 +53,7 @@ fun BookDetailScreenRoot(
         state = state,
         onAction = { action ->
             when (action) {
-                is BookDetailAction.OnBackClick -> onBackClick
+                is BookDetailAction.OnBackClick -> onBackClick(action)
                 else -> Unit
             }
 
