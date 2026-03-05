@@ -38,6 +38,7 @@ import cmp_bookpedia.composeapp.generated.resources.book_error_2
 import coil3.compose.rememberAsyncImagePainter
 import com.plcoding.bookpedia.book.domain.Book
 import com.plcoding.bookpedia.core.presentation.LightBlue
+import com.plcoding.bookpedia.core.presentation.PulseAnimation
 import com.plcoding.bookpedia.core.presentation.SandYellow
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.round
@@ -121,8 +122,8 @@ private fun BookCoverImageLoader(
 
 @Composable
 private fun ImageLoadingIndicator() {
-    CircularProgressIndicator(
-        modifier = Modifier.padding(horizontal = 13.dp)
+    PulseAnimation(
+        modifier = Modifier.size(60.dp)
     )
 }
 
