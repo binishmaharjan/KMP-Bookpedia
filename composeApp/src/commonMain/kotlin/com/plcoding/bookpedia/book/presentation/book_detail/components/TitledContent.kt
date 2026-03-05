@@ -14,13 +14,18 @@ fun TitledContent(
     content: @Composable () -> Unit
 ) {
     Column(
-        modifier = Modifier,
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall
-        )
+        TitleText(title = title)
         content()
     }
+}
+
+@Composable
+private fun TitleText(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall
+    )
 }

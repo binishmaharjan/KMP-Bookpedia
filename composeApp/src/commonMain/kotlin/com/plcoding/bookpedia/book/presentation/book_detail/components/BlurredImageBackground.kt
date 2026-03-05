@@ -81,124 +81,221 @@ fun BlurredImageBackground(
     )
 
     Box(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(0.3f)
-                    .fillMaxWidth()
-                    .background(DarkBlue)
-            ) {
-                Image(
-                    painter = painter,
-                    contentDescription = stringResource(Res.string.book_cover),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blur(20.dp)
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .weight(0.7f)
-                    .fillMaxWidth()
-                    .background(DesertWhite)
-            )
-        }
-
-        IconButton(
+        BackgroundLayers(painter = painter)
+        
+        BackNavigationButton(
             onClick = onBackClick,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(top = 16.dp, start = 16.dp)
                 .statusBarsPadding()
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(Res.string.go_back),
-                tint = Color.White
-            )
-        }
+        )
+        
+        ForegroundContentColumn(
+            imageLoadResult = imageLoadResult,
+            painter = painter,
+            isFavorite = isFavorite,
+            onFavoriteClick = onFavoriteClick,
+            content = content
+        )
+    }
+}
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Spacer(modifier = Modifier.fillMaxHeight(0.15f))
-            ElevatedCard(
-                modifier = Modifier
-                    .height(230.dp)
-                    .aspectRatio(2 / 3f),
-                shape = RoundedCornerShape(8.dp),
-                elevation = CardDefaults.elevatedCardElevation(
-                    defaultElevation = 15.dp
+@Composable
+private fun BackgroundLayers(painter: androidx.compose.ui.graphics.painter.Painter) {
+    Column(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        BlurredImageSection(painter = painter)
+        WhiteBackgroundSection()
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.BlurredImageSection(
+    painter: androidx.compose.ui.graphics.painter.Painter
+) {
+    Box(
+        modifier = Modifier
+            .weight(0.3f)
+            .fillMaxWidth()
+            .background(DarkBlue)
+    ) {
+        Image(
+            painter = painter,
+            contentDescription = stringResource(Res.string.book_cover),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(20.dp)
+        )
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.WhiteBackgroundSection() {
+    Box(
+        modifier = Modifier
+            .weight(0.7f)
+            .fillMaxWidth()
+            .background(DesertWhite)
+    )
+}
+
+@Composable
+private fun BackNavigationButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(Res.string.go_back),
+            tint = Color.White
+        )
+    }
+}
+
+@Composable
+private fun ForegroundContentColumn(
+    imageLoadResult: Result<Painter>?,
+    painter: androidx.compose.ui.graphics.painter.Painter,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Spacer(modifier = Modifier.fillMaxHeight(0.15f))
+        
+        BookCoverCard(
+            imageLoadResult = imageLoadResult,
+            painter = painter,
+            isFavorite = isFavorite,
+            onFavoriteClick = onFavoriteClick
+        )
+        
+        content()
+    }
+}
+
+@Composable
+private fun BookCoverCard(
+    imageLoadResult: Result<Painter>?,
+    painter: androidx.compose.ui.graphics.painter.Painter,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit
+) {
+    ElevatedCard(
+        modifier = Modifier
+            .height(230.dp)
+            .aspectRatio(2 / 3f),
+        shape = RoundedCornerShape(8.dp),
+        elevation = CardDefaults.elevatedCardElevation(
+            defaultElevation = 15.dp
+        )
+    ) {
+        AnimatedContent(
+            targetState = imageLoadResult
+        ) { result ->
+            when(result) {
+                null -> BookCoverLoadingState()
+                else -> BookCoverLoadedState(
+                    result = result,
+                    painter = painter,
+                    isFavorite = isFavorite,
+                    onFavoriteClick = onFavoriteClick
                 )
-            ) {
-                AnimatedContent(
-                    targetState = imageLoadResult
-                ) { result ->
-                    when(result) {
-                        null -> Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            PulseAnimation(
-                                modifier = Modifier
-                                    .size(60.dp)
-                            )
-                        }
-                        else -> {
-                            Box {
-                                Image(
-                                    painter = if(result.isSuccess) painter else {
-                                        painterResource(Res.drawable.book_error_2)
-                                    },
-                                    contentDescription = stringResource(Res.string.book_cover),
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(Color.Transparent),
-                                    contentScale = if(result.isSuccess) {
-                                        ContentScale.Crop
-                                    } else {
-                                        ContentScale.Fit
-                                    }
-                                )
-                                IconButton(
-                                    onClick = onFavoriteClick,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .background(
-                                            brush = Brush.radialGradient(
-                                                colors = listOf(
-                                                    SandYellow, Color.Transparent
-                                                ),
-                                                radius = 70f
-                                            )
-                                        )
-                                ) {
-                                    Icon(
-                                        imageVector = if(isFavorite) {
-                                            Icons.Filled.Favorite
-                                        } else {
-                                            Icons.Outlined.FavoriteBorder
-                                        },
-                                        tint = Color.Red,
-                                        contentDescription = if(isFavorite) {
-                                            stringResource(Res.string.remove_from_favorites)
-                                        } else {
-                                            stringResource(Res.string.mark_as_favorite)
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
             }
-            content()
         }
     }
+}
+
+@Composable
+private fun BookCoverLoadingState() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        PulseAnimation(
+            modifier = Modifier.size(60.dp)
+        )
+    }
+}
+
+@Composable
+private fun BookCoverLoadedState(
+    result: Result<Painter>,
+    painter: androidx.compose.ui.graphics.painter.Painter,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit
+) {
+    Box {
+        BookCoverImageDisplay(
+            isSuccess = result.isSuccess,
+            painter = painter
+        )
+        
+        FavoriteButton(
+            isFavorite = isFavorite,
+            onClick = onFavoriteClick
+        )
+    }
+}
+
+@Composable
+private fun BookCoverImageDisplay(
+    isSuccess: Boolean,
+    painter: androidx.compose.ui.graphics.painter.Painter
+) {
+    Image(
+        painter = if(isSuccess) painter else painterResource(Res.drawable.book_error_2),
+        contentDescription = stringResource(Res.string.book_cover),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Transparent),
+        contentScale = if(isSuccess) ContentScale.Crop else ContentScale.Fit
+    )
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.FavoriteButton(
+    isFavorite: Boolean,
+    onClick: () -> Unit
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .background(
+                brush = Brush.radialGradient(
+                    colors = listOf(SandYellow, Color.Transparent),
+                    radius = 70f
+                )
+            )
+    ) {
+        FavoriteIcon(isFavorite = isFavorite)
+    }
+}
+
+@Composable
+private fun FavoriteIcon(isFavorite: Boolean) {
+    Icon(
+        imageVector = if(isFavorite) {
+            Icons.Filled.Favorite
+        } else {
+            Icons.Outlined.FavoriteBorder
+        },
+        tint = Color.Red,
+        contentDescription = if(isFavorite) {
+            stringResource(Res.string.remove_from_favorites)
+        } else {
+            stringResource(Res.string.mark_as_favorite)
+        }
+    )
 }
